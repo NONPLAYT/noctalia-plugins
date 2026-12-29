@@ -1,0 +1,30 @@
+name: Catalog
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: [catalog.toml]
+  workflow_dispatch:
+
+concurrency:
+  group: catalog
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: python3 update-catalog.py
+      - name: Commit the catalog if it changed
+        run: |
+          git add catalog.toml
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: update plugin catalog"
+          git push
